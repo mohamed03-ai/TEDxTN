@@ -4,4 +4,5 @@ jiwer==4.0.0
 sacrebleu==2.6.0
 yt-dlp==2026.12.06
 matplotlib>=3.8
+scikit-learn>=1.5
 ipykernel

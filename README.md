@@ -11,13 +11,15 @@ French code-switching:
    translation). Notebook [`02_Speech_to_Text_Translation.ipynb`](02_Speech_to_Text_Translation.ipynb).
 3. **Extension 1, text normalization:** consistent spelling conventions for Tunisian transcriptions, evaluated on the
    corpus and on the ASR outputs. Notebook [`03_Text_Normalization.ipynb`](03_Text_Normalization.ipynb).
+4. **Extension 2, dialect identification:** predicting the speaker's region from a transcription, with the TEDx event's
+   location as a proxy label. Notebook [`04_Dialect_Identification.ipynb`](04_Dialect_Identification.ipynb).
 
-The notebooks are in French and are the project's report. By default they read saved results: **no GPU, audio or download
-needed.**
+The notebooks are in French and are the project's report. By default they read saved results: **no GPU or audio
+needed** (notebooks 03 and 04 download the official CSVs, about 6 MB, if they are missing).
 
-**Status:** both required tasks are complete, and so is extension 1 (text normalization). Extension 2 (dialect
-identification) was not done: TEDxTN releases no dialect or region label per talk or speaker (only the TEDx event name,
-which says where the event took place, not where the speaker comes from), so there are no classes to predict.
+**Status:** both required tasks and both optional extensions are complete. For extension 2, TEDxTN releases no dialect
+or region label per speaker, so the classes come from the TEDx event name (where the event took place, not where the
+speaker comes from): see the notebook's limits.
 
 ## Quick start
 
@@ -34,9 +36,11 @@ Open the notebooks from the root of the repository and run all cells, **in this 
 2. `02_Speech_to_Text_Translation.ipynb`: speech translation, whose cascades use the recognition models of notebook 01;
 3. `03_Text_Normalization.ipynb` (extension 1): spelling normalization, evaluated on the ASR outputs of notebook 01. It
    downloads the official CSVs (~6 MB) into `data/official/` if they are missing; no GPU or audio.
+4. `04_Dialect_Identification.ipynb` (extension 2): region classification from text, same CSVs, no GPU or audio; about
+   three minutes on CPU.
 
-This is the reading order. Each notebook also runs on its own, because it reads saved results; each takes about a minute at
-most.
+This is the reading order. Each notebook also runs on its own, because it reads saved results or the official CSVs;
+each takes about a minute at most, except notebook 04 (about three minutes).
 
 Both notebooks also show and explain the code that produced the results (section 4.8 in notebook 01, 4.7 in notebook 02).
 Two switches, **off by default**, control the parts that need more than the saved results:
@@ -109,6 +113,22 @@ A fully automatic grouping of words that differ by one long vowel is wrong in 24
 masculine and feminine, or first and third person), so the lexicon is a checked list. The official scores of notebooks
 01 and 02 stay at N1.
 
+### Extension 2: dialect identification
+
+Four classes from the event location (Grand Tunis, Sfax, North-West, South; 87 talks), TF-IDF + logistic regression,
+5-fold cross-validation grouped by talk so that every evaluated speaker is unseen. Macro-F1 over segments:
+
+| System | Macro-F1 |
+|---|---|
+| Random guess (class frequencies) | 0.254 |
+| Character 2–5-grams | 0.281 |
+| Word 1–2-grams | 0.283 |
+| Character 2–5-grams, split at random instead of by talk | 0.525 |
+
+On unseen speakers, text classifiers barely beat chance. A random split almost doubles the score because the model
+recognizes the talk (speaker and topic), not the dialect. A few regional words do show up (`ياسر` "a lot" in the
+North-West and Sfax, `نحنا` "we" in the South), but they are rare and carried by few speakers.
+
 ## Where each number comes from
 
 Each run folder in `results/` has `predictions.csv` (reference and output per segment), `config.json` (arguments, model,
@@ -140,6 +160,7 @@ Use `--task translate` for a translation run.
 |---|---|
 | `01_Tunisian_ASR.ipynb`, `02_Speech_to_Text_Translation.ipynb` | The two required report notebooks |
 | `03_Text_Normalization.ipynb` | Extension 1: text normalization (self-contained, CPU) |
+| `04_Dialect_Identification.ipynb` | Extension 2: dialect identification (self-contained, CPU) |
 | `src/` | Shared code the notebooks and scripts import: data loading, normalization, scoring, models, error analysis, demo |
 | `scripts/` | Command-line steps: data, training, inference, scoring, analysis, demo |
 | `colab/` | Notebooks that ran the GPU work on Kaggle |
