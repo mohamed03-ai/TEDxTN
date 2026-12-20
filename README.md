@@ -2,6 +2,8 @@
 
 Joint GenAI / NLP project, Faculté des Sciences de Tunis. Due 20 Dec 2026.
 
+**Group members:** Amine Boulila, Fida Ghourabi, Mohamed Ouhichi, Mohamed Yassine Mathlouthi, Yassine Ben Jemaa.
+
 Two tasks on [TEDxTN](https://huggingface.co/datasets/fbougares/TEDxTN), a corpus of Tunisian Arabic TEDx talks with heavy
 French code-switching:
 
