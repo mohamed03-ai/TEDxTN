@@ -9,12 +9,15 @@ French code-switching:
    [`01_Tunisian_ASR.ipynb`](01_Tunisian_ASR.ipynb).
 2. **Speech translation (ST):** Tunisian audio → English text, end-to-end model against cascade (ASR, then text
    translation). Notebook [`02_Speech_to_Text_Translation.ipynb`](02_Speech_to_Text_Translation.ipynb).
+3. **Extension 1, text normalization:** consistent spelling conventions for Tunisian transcriptions, evaluated on the
+   corpus and on the ASR outputs. Notebook [`03_Text_Normalization.ipynb`](03_Text_Normalization.ipynb).
 
-Both notebooks are in French and are the project's report. By default they read saved results: **no GPU, audio or download
+The notebooks are in French and are the project's report. By default they read saved results: **no GPU, audio or download
 needed.**
 
-**Status:** both required tasks are complete. The optional extensions (text normalization as a task, dialect
-identification) were not done.
+**Status:** both required tasks are complete, and so is extension 1 (text normalization). Extension 2 (dialect
+identification) was not done: TEDxTN releases no dialect or region label per talk or speaker (only the TEDx event name,
+which says where the event took place, not where the speaker comes from), so there are no classes to predict.
 
 ## Quick start
 
@@ -28,7 +31,9 @@ jupyter lab        # or VS Code; if needed: pip install jupyterlab
 Open the notebooks from the root of the repository and run all cells, **in this order**:
 
 1. `01_Tunisian_ASR.ipynb`: speech recognition;
-2. `02_Speech_to_Text_Translation.ipynb`: speech translation, whose cascades use the recognition models of notebook 01.
+2. `02_Speech_to_Text_Translation.ipynb`: speech translation, whose cascades use the recognition models of notebook 01;
+3. `03_Text_Normalization.ipynb` (extension 1): spelling normalization, evaluated on the ASR outputs of notebook 01. It
+   downloads the official CSVs (~6 MB) into `data/official/` if they are missing; no GPU or audio.
 
 This is the reading order. Each notebook also runs on its own, because it reads saved results; each takes about a minute at
 most.
@@ -89,6 +94,21 @@ cost.
   (36.3 against 27.8 for Whisper-small, 26.0 against 21.4 for w2v-BERT). Our translation BLEU is close for Whisper-small
   (18.9 against 18.5), and our best cascade scores 28.0 against 25.7 for the paper's best system. This is indicative only.
 
+### Extension 1: text normalization
+
+Rule-based conventions (letter spelling, plus a lexicon of 15 families of spelling variants whose canonical form is the
+most frequent one in train) applied to both reference and output. Test WER, in %:
+
+| Normalization | Whisper-small FT | w2v-BERT FT |
+|---|---|---|
+| N1, the evaluation normalization of notebook 01 | 36.33 | 25.98 |
+| N3, + spelling conventions | 35.88 | 25.30 |
+| N4, consonant skeleton (upper bound, merges different words) | 33.59 | 23.05 |
+
+A fully automatic grouping of words that differ by one long vowel is wrong in 24 of the 30 most frequent cases (it merges
+masculine and feminine, or first and third person), so the lexicon is a checked list. The official scores of notebooks
+01 and 02 stay at N1.
+
 ## Where each number comes from
 
 Each run folder in `results/` has `predictions.csv` (reference and output per segment), `config.json` (arguments, model,
@@ -118,7 +138,8 @@ Use `--task translate` for a translation run.
 
 | Path | Purpose |
 |---|---|
-| `01_Tunisian_ASR.ipynb`, `02_Speech_to_Text_Translation.ipynb` | The two report notebooks |
+| `01_Tunisian_ASR.ipynb`, `02_Speech_to_Text_Translation.ipynb` | The two required report notebooks |
+| `03_Text_Normalization.ipynb` | Extension 1: text normalization (self-contained, CPU) |
 | `src/` | Shared code the notebooks and scripts import: data loading, normalization, scoring, models, error analysis, demo |
 | `scripts/` | Command-line steps: data, training, inference, scoring, analysis, demo |
 | `colab/` | Notebooks that ran the GPU work on Kaggle |
